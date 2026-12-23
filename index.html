@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あなたに合う香水診断</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <p class="pr">本ページはプロモーションを含みます</p>
+
+  <section id="start" class="card">
+    <h1 id="title">あなたに合う香水診断</h1>
+    <p>最大10問に答えるだけ。あなたに合う香りの系統と、おすすめの香水を3本選びます。</p>
+    <button id="startBtn" class="primary">診断をはじめる</button>
+  </section>
+
+  <section id="quiz" class="card" hidden>
+    <div class="progress"><div id="bar"></div></div>
+    <p id="qnum" class="qnum"></p>
+    <h2 id="qtext"></h2>
+    <div id="choices" class="choices"></div>
+    <button id="backBtn" class="ghost">ひとつ戻る</button>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card">
+      <p class="qnum">あなたに合うのは</p>
+      <h2 id="rtype"></h2>
+    </div>
+    <div id="items"></div>
+    <button id="retryBtn" class="ghost">もう一度診断する</button>
+  </section>
+
+  <footer>
+    <p>Amazonのアソシエイトとして、<span id="siteName"></span>は適格販売により収入を得ています。</p>
+    <p>香りの感じ方には個人差があります。肌に合わないときは使用を中止してください。価格・在庫はAmazonの商品ページでご確認ください。</p>
+  </footer>
+</main>
+
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script>
+(async function () {
+  const cfg = window.PA_CONFIG;
+  const { Engine, ANSWERS, amazonUrl } = window.PseudoAkinator;
+  const base = "data/" + cfg.genre + "/";
+  const [data, qs] = await Promise.all([
+    fetch(base + "items.json").then(r => r.json()),
+    fetch(base + "questions.json").then(r => r.json())
+  ]);
+  document.getElementById("title").textContent = data.title;
+  document.title = data.title;
+  document.getElementById("siteName").textContent = cfg.siteName;
+
+  const TIER = {
+    "梅": { label: "お財布に余裕がない人はこちら", cls: "ume" },
+    "竹": { label: "フクウラのおすすめ", cls: "take" },
+    "松": { label: "お金をかけてでもモテたい人はこちら", cls: "matsu" }
+  };
+  const $ = id => document.getElementById(id);
+  let eng, current;
+
+  function show(id) { ["start", "quiz", "result"].forEach(s => $(s).hidden = s !== id); window.scrollTo(0, 0); }
+
+  function ask() {
+    current = eng.next();
+    if (!current) return finish();
+    const n = eng.asked.length + 1;
+    $("qnum").textContent = "Q" + n;
+    $("qtext").textContent = current.text;
+    $("bar").style.width = (eng.asked.length / cfg.maxQuestions * 100) + "%";
+    $("backBtn").hidden = eng.asked.length === 0;
+    const box = $("choices");
+    box.innerHTML = "";
+    for (const a of ANSWERS) {
+      const b = document.createElement("button");
+      b.textContent = a.label;
+      b.onclick = () => { eng.answer(current, a.value); ask(); };
+      box.appendChild(b);
+    }
+  }
+
+  function finish() {
+    const r = eng.result();
+    $("rtype").textContent = r.family + "・" + r.weight + "タイプ";
+    const box = $("items");
+    box.innerHTML = "";
+    // 竹を真ん中に：梅・竹・松の順
+    for (const it of r.items) {
+      const t = TIER[it.tier];
+      const div = document.createElement("div");
+      div.className = "card item " + t.cls;
+      div.innerHTML =
+        '<p class="tier"></p><a class="thumb" target="_blank" rel="nofollow sponsored noopener" hidden><img alt="" loading="lazy"></a><h3></h3><p class="brand"></p><p class="point"></p>' +
+        '<a class="buy" target="_blank" rel="nofollow sponsored noopener">Amazonで見る</a>';
+      div.querySelector(".tier").textContent = t.label;
+      div.querySelector("h3").textContent = it.name;
+      div.querySelector(".brand").textContent = it.brand;
+      div.querySelector(".point").textContent = it.point;
+      const url = amazonUrl(it, cfg.associateTag);
+      div.querySelector(".buy").href = url;
+      // 画像はAPIで取得できた商品だけ表示し、Amazonへのリンクにする
+      if (it.image) {
+        const a = div.querySelector(".thumb");
+        a.href = url; a.hidden = false;
+        const img = a.querySelector("img");
+        img.src = it.image; img.alt = it.brand + " " + it.name;
+        img.onerror = () => { a.hidden = true; };
+      }
+      box.appendChild(div);
+    }
+    show("result");
+  }
+
+  $("startBtn").onclick = () => { eng = new Engine(data, qs.questions, cfg); show("quiz"); ask(); };
+  $("backBtn").onclick = () => { eng.undo(); ask(); };
+  $("retryBtn").onclick = () => show("start");
+})();
+</script>
+</body>
+</html>

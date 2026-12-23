@@ -1,0 +1,25 @@
+{
+ "note": "weights: 各属性への効き方（+なら『はい』でその属性が高い香りが上がる）。core:true は最初に聞く重要質問（重み1.5倍）",
+ "questions": [
+  {"id":"Q01","core":true,"text":"「爽やかな人」と思われたい","weights":{"fresh":1,"summer":0.5}},
+  {"id":"Q02","core":true,"text":"甘い香りが好き","weights":{"sweet":1}},
+  {"id":"Q03","core":true,"text":"近づいたときだけ香るくらいが理想","weights":{"heavy":-1,"longevity":-0.5,"soft":0.5}},
+  {"id":"Q04","core":true,"text":"石けんやシャンプーのような香りが好き","weights":{"clean":1}},
+  {"id":"Q05","core":true,"text":"「大人っぽい」と言われたい","weights":{"mature":1}},
+  {"id":"Q06","text":"男らしさを前面に出したい","weights":{"masculine":1}},
+  {"id":"Q07","text":"「一緒にいると落ち着く人」と思われたい","weights":{"soft":1}},
+  {"id":"Q08","text":"主に夏に使うつもりだ","weights":{"summer":1,"fresh":0.5,"heavy":-0.5}},
+  {"id":"Q09","text":"朝つけたら夜まで香っていてほしい","weights":{"longevity":1}},
+  {"id":"Q10","text":"夜のデートで使うことが多い","weights":{"mature":0.7,"sweet":0.5,"heavy":0.5}},
+  {"id":"Q11","text":"職場でも使いたい","weights":{"clean":0.7,"heavy":-0.7}},
+  {"id":"Q12","text":"木のような落ち着いた香りが好き","weights":{"mature":0.5,"masculine":0.5,"sweet":-0.3}},
+  {"id":"Q13","text":"レモンやオレンジなど柑橘系の香りが好き","weights":{"fresh":1,"sweet":-0.3}},
+  {"id":"Q14","text":"香水をつけるのはほぼ初めてだ","weights":{"heavy":-1,"clean":0.5}},
+  {"id":"Q15","text":"香りで強く印象に残りたい","weights":{"heavy":1,"longevity":0.5}},
+  {"id":"Q16","text":"花のような香りにも抵抗がない","weights":{"soft":0.7,"masculine":-0.5}},
+  {"id":"Q17","text":"スパイシーな香りが好き","weights":{"masculine":0.5,"mature":0.5,"fresh":-0.3}},
+  {"id":"Q18","text":"主に冬に使うつもりだ","weights":{"summer":-1,"heavy":0.5,"sweet":0.3}},
+  {"id":"Q19","text":"年上の女性に好かれたい","weights":{"mature":1}},
+  {"id":"Q20","text":"親しみやすい・可愛い系に見られたい","weights":{"soft":0.7,"sweet":0.3,"mature":-0.7}}
+ ]
+}
